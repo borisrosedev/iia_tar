@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+__tests__/
+.env
+node_modules/
+_minted 
+**.aux
+**.out
+**.log

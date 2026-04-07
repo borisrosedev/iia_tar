@@ -1,0 +1,17 @@
+.attention {
+    border: solid rgb(255, 131, 131) 2px;
+    padding: 20px;
+    margin-block: 10px;
+}
+
+.check {
+    color: rgb(242, 142, 142);
+    font-weight: 700;
+    display: inline;
+    margin-inline: 0;
+    margin-block: 0;
+    padding-inline: 0;
+    padding-block: 0;
+    box-sizing: border-box;
+
+}

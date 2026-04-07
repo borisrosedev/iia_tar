@@ -1,0 +1,530 @@
+= Comprendre les traces réseau avec Wireshark
+:toc:
+:toclevels: 3
+:sectnums:
+
+== 1. Introduction
+
+Wireshark est un analyseur de protocoles réseau (packet analyzer) permettant d’observer en détail les communications entre machines sur un réseau.
+
+[%notitle]
+=== ...
+
+Il permet notamment :
+[%step]
+* d'analyser des communications TCP/UDP
+* de comprendre le fonctionnement des protocoles
+
+[%notitle]
+=== ...
+
+[%step]
+* de détecter des anomalies ou attaques
+* de diagnostiquer des problèmes réseau
+* d'étudier les échanges client/serveur
+
+[%notitle]
+=== ...
+
+Wireshark capture les paquets réseau en temps réel ou à partir de fichiers de capture (.pcap).
+
+---
+
+== 2. Qu'est-ce qu'un paquet réseau ?
+
+Un réseau fonctionne par échange de paquets.
+
+Un paquet contient :
+- des informations de transport
+- des informations d’adressage
+- des données utiles (payload)
+
+
+
+[%notitle]
+=== ...
+
+Structure générale :
+
+[cols="1,3"]
+|===
+| Partie | Description
+
+| En-tête Ethernet
+| informations de couche 2
+|===
+
+[%notitle]
+=== ...
+
+[cols="1,3"]
+|===
+| En-tête IP
+| adresse source et destination
+
+| En-tête TCP/UDP
+| ports source et destination
+
+| Données (payload)
+| contenu utile (HTTP, DNS, etc.)
+|===
+
+---
+
+== 3. Les couches du modèle OSI dans Wireshark
+
+Wireshark affiche les paquets selon les couches réseau.
+
+
+
+
+[cols="1,1,2"]
+|===
+| Couche | Exemple | Description
+
+| Application
+| HTTP, DNS
+| données utilisateur
+|===
+
+
+[%notitle]
+=== ...
+
+
+
+[cols="1,3"]
+|===
+| Transport
+| TCP, UDP
+| ports source et destination
+
+| Réseau
+| IP
+| adressage logique
+|===
+
+
+[%notitle]
+=== ...
+
+
+
+[cols="1,3"]
+|===
+| Liaison
+| Ethernet
+| communication locale
+
+| Physique
+| signal
+| transmission binaire
+|===
+
+---
+
+
+== 4. Structure d'un paquet dans Wireshark
+
+Chaque paquet contient :
+
+3 zones principales :
+[%step]
+* 1. liste des paquets
+* 2. détails du paquet
+* 3. contenu binaire
+
+
+
+[%notitle]
+=== ...
+
+Exemple d'affichage :
+
+----
+Frame
+Ethernet II
+Internet Protocol Version 4
+Transmission Control Protocol
+Hypertext Transfer Protocol
+----
+
+---
+
+== 5. Adresse MAC (Ethernet)
+
+Exemple :
+
+----
+Destination: 00:1a:2b:3c:4d:5e
+Source: 11:22:33:44:55:66
+----
+
+[%notitle]
+=== ...
+
+Adresse MAC :
+- identifiant unique d'une carte réseau
+- utilisée dans le réseau local (LAN)
+
+
+[%notitle]
+=== ...
+
+Format :
+
+----
+XX:XX:XX:XX:XX:XX
+----
+
+6 octets (48 bits)
+
+---
+
+== 6. Adresse IP
+
+Exemple :
+
+----
+Source IP: 192.168.1.10
+Destination IP: 142.250.74.206
+----
+
+
+[%notitle]
+=== ...
+
+Adresse IPv4 :
+
+32 bits
+
+Format :
+
+----
+xxx.xxx.xxx.xxx
+----
+
+[%notitle]
+=== ...
+
+Exemple :
+
+192.168.1.1
+
+---
+
+== 7. TCP : protocole orienté connexion
+
+TCP garantit :
+- livraison fiable
+- ordre des paquets
+- contrôle d'erreur
+- retransmission
+
+
+[%notitle]
+=== ...
+
+Informations visibles dans Wireshark :
+
+----
+Source Port: 51514
+Destination Port: 443
+Sequence Number
+Acknowledgment Number
+Flags
+Window Size
+----
+
+---
+
+== 8. Les flags TCP
+
+Les flags indiquent l'état de la connexion.
+
+[cols="1,3"]
+|===
+| Flag | Signification
+
+| SYN
+| demande de connexion
+
+| ACK
+| accusé de réception
+|===
+---
+
+[%notitle]
+=== ...
+
+[cols="1,3"]
+|===
+| FIN
+| fermeture de connexion
+
+| RST
+| réinitialisation
+
+| PSH
+| transmission immédiate
+
+| URG
+| données urgentes
+|===
+
+---
+
+== 9. Le 3-way handshake TCP
+
+Avant toute communication TCP, une connexion est établie :
+
+Etapes :
+
+1. SYN
+2. SYN-ACK
+3. ACK
+
+
+[%notitle]
+=== ...
+
+Exemple dans Wireshark :
+
+----
+Client -> SYN
+Server -> SYN ACK
+Client -> ACK
+----
+
+Cela signifie :
+
+connexion établie.
+
+---
+
+== 10. Numéros de séquence TCP
+
+TCP utilise des numéros pour garantir l'ordre.
+
+Exemple :
+
+----
+Sequence Number: 1
+Acknowledgment Number: 1
+----
+
+
+[%notitle]
+=== ...
+
+Cela permet :
+[%step]
+* de réassembler les données
+* de détecter les pertes de paquets
+
+---
+
+== 11. Ports réseau
+
+Un port identifie une application.
+
+
+[%notitle]
+=== ...
+
+
+Exemples :
+
+[cols="1,2"]
+|===
+| Port | Service
+
+| 80
+| HTTP
+
+| 443
+| HTTPS
+|===
+---
+
+[%notitle]
+=== ...
+|===
+| 22
+| SSH
+
+| 21
+| FTP
+
+| 25
+| SMTP
+
+| 53
+| DNS
+|===
+
+---
+
+== 12. HTTP dans Wireshark
+
+Exemple :
+
+----
+GET /index.html HTTP/1.1
+Host: example.com
+----
+
+Réponse :
+
+----
+HTTP/1.1 200 OK
+----
+
+Méthodes HTTP :
+
+[cols="1,2"]
+|===
+| Méthode | Description
+
+| GET
+| récupérer une ressource
+
+| POST
+| envoyer des données
+
+| PUT
+| modifier une ressource
+
+| DELETE
+| supprimer une ressource
+|===
+
+---
+
+== 13. DNS dans Wireshark
+
+DNS permet de traduire un nom de domaine en IP.
+
+Exemple :
+
+----
+Query: www.google.com
+Response: 142.250.74.206
+----
+
+---
+
+== 14. Filtres Wireshark essentiels
+
+Filtrer permet de trouver rapidement des paquets.
+
+Exemples :
+
+----
+tcp
+udp
+http
+dns
+ip.addr == 192.168.1.10
+tcp.port == 443
+----
+
+Filtrer une IP :
+
+----
+ip.addr == 8.8.8.8
+----
+
+Filtrer HTTP :
+
+----
+http
+----
+
+---
+
+== 15. Lire une trace TCP complète
+
+Exemple de séquence :
+
+----
+SYN
+SYN ACK
+ACK
+PSH ACK
+PSH ACK
+FIN
+ACK
+----
+
+Interprétation :
+
+- connexion établie
+- échange de données
+- fermeture propre
+
+---
+
+== 16. Identifier un problème réseau
+
+Problèmes visibles :
+
+- retransmissions TCP
+- reset (RST)
+- paquets perdus
+- latence élevée
+
+Exemple :
+
+----
+TCP Retransmission
+----
+
+---
+
+== 17. Fichiers PCAP
+
+Wireshark utilise :
+
+.pcap
+.pcapng
+
+Ils contiennent :
+
+l'ensemble des paquets capturés.
+
+---
+
+== 18. Méthodologie d'analyse
+
+Etapes :
+
+1. identifier le protocole
+2. vérifier l'IP source
+3. vérifier l'IP destination
+4. analyser TCP
+5. analyser les données applicatives
+
+---
+
+== 19. Exemple: requête web
+
+Navigation vers :
+
+https://tearoom.com
+
+
+[%notitle]
+=== ...
+
+Séquence :
+
+1. DNS request
+2. DNS response
+3. TCP handshake
+4. TLS handshake
+5. HTTP request
+6. HTTP response
+
+---
+

@@ -1,0 +1,251 @@
+\documentclass[a4paper,11pt]{article}
+
+% Encodage
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+
+
+% Langue
+\usepackage[french]{babel}
+
+% Mise en page
+\usepackage[a4paper,margin=2.5cm]{geometry}
+
+% Math
+\usepackage{amsmath}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+
+% Couleurs
+\usepackage{xcolor}
+
+% Boites stylées
+\usepackage{tcolorbox}
+\tcbuselibrary{breakable,skins}
+
+% Tableaux
+\usepackage{array}
+\usepackage{booktabs}
+% Code source
+\usepackage{listings}
+\usepackage{minted}
+
+% Hyperliens
+\usepackage{hyperref}
+
+% Graphiques (si besoin)
+\usepackage{graphicx}
+
+% TikZ (schémas réseau)
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+
+\title{Sockets TCP en C++}
+\author{}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+
+
+\ttfamily
+
+\section*{File Descriptor (FD) en C/C++}
+
+\begin{tcolorbox}
+
+Un \textbf{File Descriptor (FD)} est un entier utilisé par le système d'exploitation pour identifier une ressource ouverte par un processus.
+
+Sous Linux / Unix, tout est considéré comme un fichier :
+
+\begin{itemize}
+\item fichiers classiques
+\item sockets réseau
+\item pipes
+\item périphériques
+\item terminal
+\end{itemize}
+
+Un FD permet donc de manipuler ces ressources de manière uniforme.
+
+\end{tcolorbox}
+
+\section*{Exemple avec un serveur TCP}
+
+\begin{tcolorbox}
+
+\begin{minted}{cpp}
+int server_fd = socket(AF_INET, SOCK_STREAM, 0);
+\end{minted}
+
+Le système retourne un entier :
+
+\begin{minted}{cpp}
+server_fd = 3
+\end{minted}
+
+Ce nombre correspond à l'entrée dans la table des fichiers ouverts du processus.
+
+\end{tcolorbox}
+
+\section*{Descripteurs standards}
+
+\begin{tcolorbox}
+Chaque programme possède 3 descripteurs ouverts :
+
+\begin{center}
+\begin{tabular}{|c|c|c|}
+\hline
+FD & Nom & Description \\
+\hline
+0 & stdin & entrée standard (clavier) \\
+1 & stdout & sortie standard (terminal) \\
+2 & stderr & sortie d'erreur \\
+\hline
+\end{tabular}
+\end{center}
+
+Exemple :
+
+\begin{minted}{cpp}
+write(1, "Hello", 5);
+\end{minted}
+
+Écrit directement dans le terminal.
+
+\end{tcolorbox}
+
+\section*{Cycle de vie d'un File Descriptor}
+
+\begin{tcolorbox}
+\textbf{1. Création}
+
+\begin{minted}{cpp}
+int fd = socket(...);
+\end{minted}
+
+ou
+
+\begin{minted}{cpp}
+int fd = open("file.txt", O_RDONLY);
+\end{minted}
+
+\vspace{0.5cm}
+
+\textbf{2. Utilisation}
+
+\begin{minted}{cpp}
+read(fd, buffer, 1024);
+write(fd, "hello", 5);
+
+send(fd, data, size, 0);
+recv(fd, buffer, size, 0);
+\end{minted}
+
+\vspace{0.5cm}
+
+\textbf{3. Fermeture}
+
+\begin{minted}{cpp}
+close(fd);
+\end{minted}
+
+Important : ne pas fermer un FD provoque une fuite de ressources.
+
+\end{tcolorbox}
+
+\section*{Différence entre server\_fd et client\_socket}
+
+\begin{tcolorbox}
+\begin{minted}{cpp}
+int server_fd = socket(...);
+\end{minted}
+
+Socket d'écoute des connexions.
+
+\vspace{0.5cm}
+
+\begin{minted}{cpp}
+int client_socket = accept(server_fd,...);
+\end{minted}
+
+Création d'un nouveau FD pour communiquer avec le client.
+
+\vspace{0.5cm}
+
+\begin{center}
+\begin{tabular}{|c|c|}
+\hline
+Variable & Rôle \\
+\hline
+server\_fd & écoute des connexions \\
+client\_socket & communication avec un client \\
+\hline
+\end{tabular}
+\end{center}
+
+\end{tcolorbox}
+
+\section*{Exemple complet}
+
+\begin{tcolorbox}
+
+\begin{minted}{cpp}
+#include <iostream>
+#include <unistd.h>
+#include <fcntl.h>
+
+int main()
+{
+    int fd = open("test.txt",
+                  O_CREAT | O_WRONLY,
+                  0644);
+
+    std::cout << "FD = "
+              << fd
+              << std::endl;
+
+    write(fd,"hello",5);
+
+    close(fd);
+}
+\end{minted}
+
+Sortie :
+
+\begin{minted}{cpp}
+FD = 3
+\end{minted}
+
+\end{tcolorbox}
+
+\section*{Représentation interne}
+
+\begin{tcolorbox}
+
+\begin{minted}{text}
+Processus
+   |
+   |---- FD 0 → clavier
+   |---- FD 1 → écran
+   |---- FD 2 → erreurs
+   |---- FD 3 → socket serveur
+   |---- FD 4 → socket client
+\end{minted}
+
+Chaque FD pointe vers une structure interne du kernel contenant :
+
+\begin{itemize}
+\item position dans le fichier
+\item mode d'accès
+\item pointeur vers inode
+\item buffer
+\item état du socket
+\end{itemize}
+
+\end{tcolorbox}
+
+
+\end{document}

@@ -1,0 +1,16 @@
+{
+  "name": "wireshark",
+  "version": "1.0.0",
+  "main": "index.js",
+  "scripts": {
+    "html": "npx asciidoctor-revealjs *.adoc"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "description": "",
+  "dependencies": {
+    "@asciidoctor/reveal.js": "^5.2.0",
+    "asciidoctor": "^3.0.4"
+  }
+}
